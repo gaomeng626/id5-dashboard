@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ID5 价格监控面板</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+</head>
+<body class="bg-gray-50 font-sans">
+    <!-- 顶部导航 -->
+    <nav class="bg-white shadow-sm border-b border-gray-200">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center">
+                    <i class="fas fa-chart-line text-blue-600 text-xl mr-3"></i>
+                    <h1 class="text-xl font-semibold text-gray-900">ID5 价格监控</h1>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <span id="connectionStatus" class="flex items-center text-sm text-gray-500">
+                        <span class="w-2 h-2 bg-gray-400 rounded-full mr-2"></span>
+                        检查中...
+                    </span>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- 主内容区 -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <!-- 状态卡片 -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">活跃任务</p>
+                        <p id="activeJobs" class="text-2xl font-bold text-blue-600">-</p>
+                    </div>
+                    <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-tasks text-blue-600"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">noVNC 状态</p>
+                        <p id="novncStatus" class="text-2xl font-bold text-gray-400">-</p>
+                    </div>
+                    <div class="w-10 h-10 bg-gray-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-desktop text-gray-600"></i>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-lg shadow p-6">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <p class="text-sm font-medium text-gray-600">API 状态</p>
+                        <p id="apiStatus" class="text-2xl font-bold text-amber-500">-</p>
+                    </div>
+                    <div class="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center">
+                        <i class="fas fa-plug text-amber-600"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 快速操作 -->
+        <div class="bg-white rounded-lg shadow mb-8">
+            <div class="p-6 border-b border-gray-200">
+                <h2 class="text-lg font-semibold text-gray-900">快速操作</h2>
+            </div>
+            <div class="p-6">
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <a href="https://coordinated-respected-mice-iron.trycloudflare.com/vnc.html" target="_blank"
+                       class="flex items-center justify-center px-4 py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-lg transition-colors">
+                        <i class="fas fa-external-link-alt mr-2"></i>
+                        打开 noVNC
+                    </a>
+                    <button onclick="checkHealth()" 
+                            class="flex items-center justify-center px-4 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg transition-colors">
+                        <i class="fas fa-sync-alt mr-2"></i>
+                        刷新状态
+                    </button>
+                    <a href="http://43.153.147.227:8080/api/summary?token=6e9a4e1bfaedfe1dc439d35b261469b88c393ca897198e70" target="_blank"
+                       class="flex items-center justify-center px-4 py-3 bg-green-100 hover:bg-green-200 text-green-700 rounded-lg transition-colors">
+                        <i class="fas fa-database mr-2"></i>
+                        查看数据
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <!-- API 端点 -->
+        <div class="bg-white rounded-lg shadow">
+            <div class="p-6 border-b border-gray-200">
+                <h2 class="text-lg font-semibold text-gray-900">API 端点</h2>
+            </div>
+            <div class="p-6">
+                <div class="space-y-3">
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <code class="text-sm text-gray-700">GET /health</code>
+                        <span class="text-xs text-gray-500">健康检查</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <code class="text-sm text-gray-700">GET /api/summary</code>
+                        <span class="text-xs text-gray-500">数据汇总</span>
+                    </div>
+                    <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                        <code class="text-sm text-gray-700">POST /api/start</code>
+                        <span class="text-xs text-gray-500">启动任务</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- 页脚 -->
+    <footer class="bg-white border-t border-gray-200 mt-12">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+            <p class="text-center text-sm text-gray-500">
+                ID5 价格追踪器 · 静态前端 + Flask API 后端
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        // API 配置
+        const API_BASE = 'http://43.153.147.227:8080';
+        const TOKEN = '6e9a4e1bfaedfe1dc439d35b261469b88c393ca897198e70';
+
+        // 页面加载时检查健康状态
+        document.addEventListener('DOMContentLoaded', checkHealth);
+
+        async function checkHealth() {
+            const statusEl = document.getElementById('connectionStatus');
+            const jobsEl = document.getElementById('activeJobs');
+            const novncEl = document.getElementById('novncStatus');
+            const apiEl = document.getElementById('apiStatus');
+
+            try {
+                statusEl.innerHTML = '<span class="w-2 h-2 bg-amber-400 rounded-full mr-2 animate-pulse"></span>连接中...';
+                
+                const response = await fetch(`${API_BASE}/health?token=${TOKEN}`, {
+                    method: 'GET',
+                    headers: { 'Accept': 'application/json' }
+                });
+
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+
+                const data = await response.json();
+
+                // 更新 UI
+                statusEl.innerHTML = '<span class="w-2 h-2 bg-green-500 rounded-full mr-2"></span>已连接';
+                statusEl.className = 'flex items-center text-sm text-green-600 font-medium';
+                
+                jobsEl.textContent = data.jobs || 0;
+                
+                if (data.novnc_url) {
+                    novncEl.innerHTML = `<a href="${data.novnc_url}" target="_blank" class="text-indigo-600 hover:underline">在线 <i class="fas fa-external-link-alt text-xs"></i></a>`;
+                } else {
+                    novncEl.textContent = '离线';
+                    novncEl.className = 'text-lg font-semibold text-gray-400 mt-1';
+                }
+                
+                apiEl.textContent = '正常';
+                apiEl.className = 'text-lg font-semibold text-green-600 mt-1';
+
+            } catch (error) {
+                console.error('Health check failed:', error);
+                
+                statusEl.innerHTML = '<span class="w-2 h-2 bg-red-500 rounded-full mr-2"></span>连接失败';
+                statusEl.className = 'flex items-center text-sm text-red-600 font-medium';
+                
+                jobsEl.textContent = '-';
+                novncEl.textContent = '未知';
+                apiEl.textContent = '错误';
+                apiEl.className = 'text-lg font-semibold text-red-500 mt-1';
+            }
+        }
+    </script>
+</body>
+</html>
